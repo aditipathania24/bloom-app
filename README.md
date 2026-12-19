@@ -1,9 +1,8 @@
 # Bloom — Cycle Tracker
 
-A period-tracking app with EWMA-based cycle prediction, a 🎡 spin-to-reveal phase wheel,
-Claude-personalized meals/yoga/self-care, and an in-app chat with the Bloom mascot.
+A soft, simple menstrual wellness companion with EWMA-based cycle prediction, a spin-to-reveal phase wheel, daily check-ins, expanded diet ideas, Yoga & Self-Care guides, and educational resources.
 
-Built for local, single-person use (e.g. a university project demo).
+No external AI services or AI API keys are required. The flower mascot is a pure inline SVG design element.
 
 ## Setup
 
@@ -12,59 +11,44 @@ npm install
 cp .env.example .env.local
 ```
 
-Open `.env.local` and paste in your own Anthropic API key (get one at
-https://console.anthropic.com/settings/keys):
+To connect a live Supabase project, add your credentials to `.env.local`:
 
-```
-VITE_ANTHROPIC_API_KEY=sk-ant-your-real-key-here
+```env
+VITE_SUPABASE_URL=your-supabase-project-url
+VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
 ```
 
-## Run it
+If these environment variables are not set, Bloom automatically runs with a local browser-storage fallback so the app can still be previewed and used on a single device.
+
+## Run Locally
 
 ```bash
 npm run dev
 ```
 
-Open the URL it prints (usually http://localhost:5173).
+## Features
 
-## How it actually works — the two things worth understanding
+- **Cycle Tracking & Predictions**: Period logging, calendar view, EWMA cycle-length smoothing, and 4-cycle estimates.
+- **Diet & Nourishment**: Breakfast, lunch, dinner, healthy snacks, fruits, dry fruits/nuts/seeds, and healthy drinks with strict Vegan/Vegetarian/Eggetarian/Non-vegetarian filtering and approximate per-serving estimates.
+- **Yoga & Self-Care**: Phase-based and gentle restorative yoga poses, menstrual hygiene guides (pads, tampons/TSS, menstrual cups, period panties), and educational information on period cramps and common medicines.
+- **Daily Check-in**: Log moods, physical symptoms, digestion, and lifestyle factors once per date, with editing, deletion, and History integration.
+- **Accounts & Privacy**: Email/password sign-up and login (with optional phone number stored in user metadata), profile summary/edit view, Log Out, per-user state isolation, and transparent Privacy Policy & Terms & Conditions pages.
 
-**1. Prediction math.** All cycle-length and phase predictions are plain statistics
-(an exponentially-weighted moving average + standard deviation) computed in
-`computeStats()` in `src/App.jsx` — no AI involved, and no internet needed for
-that part to work.
+## Project Structure
 
-**2. Claude calls.** Phase tips and the mascot chat call the Anthropic API
-*directly from the browser* using your key from `.env.local`, via the
-`anthropic-dangerous-direct-browser-access` header. That header name is a
-genuine warning, not decoration: anyone who opens devtools on a page using
-this pattern can read the key out of the network tab or the bundled JS.
-That's a non-issue here because this only ever runs on `localhost` on your
-own machine with your own key — **do not deploy this build to a public
-URL as-is.** If you ever want a shareable public link, the key needs to move
-to a small backend that holds it server-side instead.
-
-## Data storage
-
-Your logged periods and profile are saved in your browser's `localStorage`,
-scoped to this one browser on this one device. Clearing browser data (or
-opening it in a different browser) starts fresh.
-
-## If the Claude calls fail
-
-The app doesn't break — phase tips fall back to a solid pre-written set
-(`FALLBACK_DATA` in `src/App.jsx`), and chat shows a friendly retry message.
-Check the browser console for the actual error (usually a missing/invalid
-API key, or a network issue).
-
-## Project structure
-
-```
+```text
 bloom-app/
 ├── src/
-│   ├── App.jsx      # everything: UI, prediction math, Claude calls
-│   └── main.jsx      # React entry point
+│   ├── App.jsx               # Main UI, cycle math, diet, yoga & care, check-ins, info pages
+│   ├── Auth.jsx              # Sign up / Login screen
+│   ├── main.jsx              # Entry point & auth session gate
+│   └── services/supabase.js  # Real Supabase client with localStorage fallback
 ├── index.html
-├── .env.local         # your API key (create this — never commit it)
+├── .env.example
+├── vite.config.js
 └── package.json
 ```
+
+## Contact
+
+**Aditi Pathania** — [aditipathania2401@gmail.com](mailto:aditipathania2401@gmail.com)

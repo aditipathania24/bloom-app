@@ -41,7 +41,7 @@ function Root() {
   }
 
   return session ? (
-    <App />
+    <App key={session.user.id} />
   ) : (
     <Auth onLogin={() => {}} />
   );
